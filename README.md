@@ -3,6 +3,8 @@
 点小红书网页的「复制链接」后，剪贴板只保留笔记标题和干净的 explore 链接。
 
 [![GitHub](https://img.shields.io/badge/GitHub-xiaohongshu--clean--share--link-181717?logo=github)](https://github.com/LeonYew-Ley/xiaohongshu-clean-share-link)
+[![Greasy Fork](https://img.shields.io/greasyfork/v/593479?label=Greasy%20Fork)](https://greasyfork.org/zh-CN/scripts/593479)
+[![ScriptCat](https://img.shields.io/badge/ScriptCat-7726-f4a261)](https://scriptcat.org/zh-CN/script-show-page/7726)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## 效果
@@ -29,9 +31,12 @@
 - [Violentmonkey](https://violentmonkey.github.io/)
 - [脚本猫 ScriptCat](https://docs.scriptcat.org/)
 
-然后点击下面的安装链接，在管理器里确认安装：
+然后任选一个商店页安装：
 
-**[安装脚本](https://raw.githubusercontent.com/LeonYew-Ley/xiaohongshu-clean-share-link/main/xiaohongshu-clean-copy-link.user.js)**
+- [Greasy Fork](https://greasyfork.org/zh-CN/scripts/593479)
+- [脚本猫](https://scriptcat.org/zh-CN/script-show-page/7726)
+
+备选：用 GitHub raw 安装——**[xiaohongshu-clean-copy-link.user.js](https://raw.githubusercontent.com/LeonYew-Ley/xiaohongshu-clean-share-link/main/xiaohongshu-clean-copy-link.user.js)**
 
 也可以打开管理器 → 添加新脚本 → 粘贴仓库中的 `xiaohongshu-clean-copy-link.user.js` 后保存。
 
