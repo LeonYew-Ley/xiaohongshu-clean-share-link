@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         小红书复制链接净化
 // @namespace    https://github.com/LeonYew-Ley/xiaohongshu-clean-share-link
-// @version      1.1.0
+// @version      1.2.0
 // @description  点击「复制链接」后，剪贴板写成【标题】干净链接，去掉 token 与追踪参数
 // @author       LeonYew-Ley
 // @license      MIT
@@ -29,7 +29,6 @@
     /打开【小红书】|复制后打开|发布了一篇小红书笔记|xhsshare=|source=webshare|xsec_source=|xhslink\.com/i;
 
   let armedUntil = 0;
-  let toastUntil = 0;
 
   function armCopy() {
     armedUntil = Date.now() + 2000;
@@ -191,7 +190,6 @@
     [60, 180, 450].forEach((delay) => {
       setTimeout(() => writeClipboard(text), delay);
     });
-    showToast("已复制标题和干净链接");
   }
 
   function isCopyLinkItem(node) {
@@ -210,39 +208,10 @@
       if (isArmed() || looksLikeOfficialShare(text)) {
         armedUntil = 0;
         data = buildCleanText(text);
-        showToast("已复制标题和干净链接");
       }
       return original.call(this, data);
     };
     proto.writeText.__xhsCleanCopy = true;
-  }
-
-  function showToast(message) {
-    if (Date.now() < toastUntil) return;
-    toastUntil = Date.now() + 1500;
-    const old = document.getElementById("xhs-clean-copy-toast");
-    old?.remove();
-
-    const toast = document.createElement("div");
-    toast.id = "xhs-clean-copy-toast";
-    toast.textContent = message;
-    toast.style.cssText = [
-      "position:fixed",
-      "left:50%",
-      "bottom:24%",
-      "transform:translateX(-50%)",
-      "z-index:2147483647",
-      "padding:10px 16px",
-      "border-radius:8px",
-      "background:rgba(0,0,0,.78)",
-      "color:#fff",
-      "font-size:14px",
-      "line-height:1.4",
-      "pointer-events:none",
-      "box-shadow:0 6px 20px rgba(0,0,0,.25)",
-    ].join(";");
-    document.documentElement.appendChild(toast);
-    setTimeout(() => toast.remove(), 1600);
   }
 
   hookClipboard();
@@ -267,7 +236,6 @@
       event.clipboardData?.setData("text/plain", cleaned);
       event.preventDefault();
       armedUntil = 0;
-      showToast("已复制标题和干净链接");
     },
     true
   );

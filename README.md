@@ -21,7 +21,7 @@
 - 标题写成 `【笔记标题】`
 - 链接统一为 `https://www.xiaohongshu.com/explore/{笔记ID}`
 - 去掉 `xsec_token`、`xhsshare`、`appuid`、`apptime` 等查询参数
-- 复制成功后页面中间短暂提示「已复制标题和干净链接」
+- 不额外弹气泡，沿用小红书自己的复制提示
 
 ## 安装
 
