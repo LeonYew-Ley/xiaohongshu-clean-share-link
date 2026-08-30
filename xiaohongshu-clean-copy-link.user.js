@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         小红书复制链接净化
 // @namespace    https://github.com/LeonYew-Ley/xiaohongshu-clean-share-link
-// @version      1.2.0
-// @description  点击「复制链接」后，剪贴板写成【标题】干净链接，去掉 token 与追踪参数
+// @version      1.3.0
+// @description  点击「复制链接」后，剪贴板写成【标题】干净链接；默认定掉追踪参数，可在菜单选择保留 xsec_token
 // @author       LeonYew-Ley
 // @license      MIT
 // @match        *://www.xiaohongshu.com/*
@@ -13,14 +13,18 @@
 // @downloadURL  https://raw.githubusercontent.com/LeonYew-Ley/xiaohongshu-clean-share-link/main/xiaohongshu-clean-copy-link.user.js
 // @updateURL    https://raw.githubusercontent.com/LeonYew-Ley/xiaohongshu-clean-share-link/main/xiaohongshu-clean-copy-link.user.js
 // @run-at       document-start
-// @grant        none
-// @inject-into  page
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_registerMenuCommand
+// @grant        GM_unregisterMenuCommand
+// @grant        unsafeWindow
 // ==/UserScript==
 
 (() => {
   "use strict";
 
   const COPY_LABEL = "复制链接";
+  const KEEP_XSEC_TOKEN_KEY = "keepXsecToken";
   const NOTE_ID_RE = /(?:explore|discovery\/item|item)\/([0-9a-f]{24})/i;
   const PROFILE_NOTE_RE = /\/user\/profile\/[0-9a-f]+\/([0-9a-f]{24})/i;
   const URL_IN_TEXT_RE =
@@ -28,7 +32,41 @@
   const SHARE_HINT_RE =
     /打开【小红书】|复制后打开|发布了一篇小红书笔记|xhsshare=|source=webshare|xsec_source=|xhslink\.com/i;
 
+  const pageWindow = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
   let armedUntil = 0;
+  let menuCommandId;
+
+  function getKeepXsecToken() {
+    try {
+      return Boolean(GM_getValue(KEEP_XSEC_TOKEN_KEY, false));
+    } catch {
+      return false;
+    }
+  }
+
+  function setKeepXsecToken(value) {
+    GM_setValue(KEEP_XSEC_TOKEN_KEY, Boolean(value));
+  }
+
+  function menuLabel(on) {
+    return on ? "保留 xsec_token：开" : "保留 xsec_token：关";
+  }
+
+  function refreshMenu() {
+    if (typeof GM_unregisterMenuCommand === "function" && menuCommandId != null) {
+      try {
+        GM_unregisterMenuCommand(menuCommandId);
+      } catch {
+        // 部分管理器首次注册前没有可注销的项
+      }
+    }
+    if (typeof GM_registerMenuCommand !== "function") return;
+    const on = getKeepXsecToken();
+    menuCommandId = GM_registerMenuCommand(menuLabel(on), () => {
+      setKeepXsecToken(!on);
+      refreshMenu();
+    });
+  }
 
   function armCopy() {
     armedUntil = Date.now() + 2000;
@@ -40,7 +78,7 @@
 
   function getState() {
     try {
-      return window.__INITIAL_STATE__ || null;
+      return pageWindow.__INITIAL_STATE__ || null;
     } catch {
       return null;
     }
@@ -132,16 +170,53 @@
     return matches ? matches[matches.length - 1].replace(/[),.;]+$/, "") : "";
   }
 
+  function readXsecToken(raw) {
+    if (!raw) return "";
+    try {
+      const url = String(raw).includes("://") ? new URL(raw) : new URL(raw, location.href);
+      return url.searchParams.get("xsec_token") || "";
+    } catch {
+      const match = String(raw).match(/[?&]xsec_token=([^&#]+)/i);
+      return match ? decodeURIComponent(match[1]) : "";
+    }
+  }
+
+  function getXsecToken(rawUrl, shareText) {
+    return (
+      readXsecToken(rawUrl) ||
+      readXsecToken(extractUrlFromText(shareText)) ||
+      readXsecToken(location.href)
+    );
+  }
+
+  function withOptionalXsecToken(urlString, token) {
+    if (!getKeepXsecToken() || !token) return urlString;
+    try {
+      const url = new URL(urlString);
+      url.searchParams.set("xsec_token", token);
+      return url.toString();
+    } catch {
+      const sep = urlString.includes("?") ? "&" : "?";
+      return `${urlString}${sep}xsec_token=${encodeURIComponent(token)}`;
+    }
+  }
+
   function cleanNoteUrl(rawUrl, shareText) {
     const noteId =
       getNoteIdFromHref(rawUrl) ||
       getCurrentNoteId() ||
       getNoteIdFromHref(extractUrlFromText(shareText));
+    const token = getXsecToken(rawUrl, shareText);
+
     if (!noteId) {
-      return rawUrl ? stripQuery(rawUrl) : location.href.split("?")[0];
+      const fallback = rawUrl ? stripQuery(rawUrl) : location.href.split("?")[0];
+      return withOptionalXsecToken(fallback, token);
     }
 
-    return `https://www.xiaohongshu.com/explore/${noteId}`;
+    return withOptionalXsecToken(
+      `https://www.xiaohongshu.com/explore/${noteId}`,
+      token
+    );
   }
 
   function stripQuery(rawUrl) {
@@ -199,7 +274,7 @@
   }
 
   function hookClipboard() {
-    const proto = window.Clipboard?.prototype;
+    const proto = pageWindow.Clipboard?.prototype;
     if (!proto?.writeText || proto.writeText.__xhsCleanCopy) return;
 
     const original = proto.writeText;
@@ -214,6 +289,7 @@
     proto.writeText.__xhsCleanCopy = true;
   }
 
+  refreshMenu();
   hookClipboard();
 
   document.addEventListener(

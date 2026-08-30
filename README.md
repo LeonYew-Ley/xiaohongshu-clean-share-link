@@ -20,7 +20,8 @@
 - 拦截网页分享弹窗里的「复制链接」
 - 标题写成 `【笔记标题】`
 - 链接统一为 `https://www.xiaohongshu.com/explore/{笔记ID}`
-- 去掉 `xsec_token`、`xhsshare`、`appuid`、`apptime` 等查询参数
+- 默认去掉 `xsec_token`、`xhsshare`、`appuid`、`apptime`、`xsec_source` 等查询参数
+- 可在油猴/脚本猫菜单打开「保留 xsec_token」：复制结果仍去掉追踪参数，但会带上 `xsec_token`，方便把链接交给 AI 临时打开笔记（否则可能 404）
 - 不额外弹气泡，沿用小红书自己的复制提示
 
 ## 安装
@@ -45,6 +46,14 @@
 1. 打开 [小红书网页](https://www.xiaohongshu.com/) 中的任意笔记
 2. 打开分享菜单，点击「复制链接」
 3. 粘贴即可得到 `【标题】干净链接`
+
+默认仍清除 `xsec_token`。若要把链接交给 AI 访问笔记，点浏览器里的油猴 / Violentmonkey / 脚本猫图标，选择本脚本的「保留 xsec_token：关」将其切换为开。开启后复制结果类似：
+
+```text
+【70 天体态变化也太大了吧】https://www.xiaohongshu.com/explore/64xxxxxxxxxxxxxxxxxxxxxx?xsec_token=...
+```
+
+设置会记住，刷新页面后仍然有效。
 
 ## 兼容性
 
